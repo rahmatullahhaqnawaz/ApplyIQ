@@ -4,12 +4,13 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 
-OPENAI_CHAT_COMPLETIONS_URL = "https://api.openai.com/v1/chat/completions"
+DEFAULT_CHAT_COMPLETIONS_URL = "https://api.openai.com/v1/chat/completions"
+DEFAULT_MODEL = "gpt-4o-mini"
 
 
 def generate_cover_letter(application, job, instruction=None):
     prompt = _build_generation_prompt(application, job, instruction)
-    ai_text = _call_openai(prompt)
+    ai_text = _call_llm(prompt)
     if ai_text:
         return ai_text
     return _fallback_cover_letter(application, job, instruction)
@@ -17,19 +18,19 @@ def generate_cover_letter(application, job, instruction=None):
 
 def revise_cover_letter(application, job, current_draft, instruction):
     prompt = _build_revision_prompt(application, job, current_draft, instruction)
-    ai_text = _call_openai(prompt)
+    ai_text = _call_llm(prompt)
     if ai_text:
         return ai_text
     return _fallback_revision(current_draft, instruction)
 
 
-def _call_openai(prompt):
-    api_key = os.getenv("OPENAI_API_KEY")
+def _call_llm(prompt):
+    api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
     if not api_key:
         return None
 
     payload = {
-        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        "model": os.getenv("LLM_MODEL") or os.getenv("OPENAI_MODEL", DEFAULT_MODEL),
         "messages": [
             {
                 "role": "system",
@@ -44,7 +45,7 @@ def _call_openai(prompt):
     }
 
     request = Request(
-        OPENAI_CHAT_COMPLETIONS_URL,
+        os.getenv("LLM_CHAT_COMPLETIONS_URL", DEFAULT_CHAT_COMPLETIONS_URL),
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {api_key}",

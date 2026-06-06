@@ -13,10 +13,12 @@ def create_app(config_object="app.config.Config"):
     from .routes.applications import applications_bp
     from .routes.cover_letters import cover_letters_bp
     from .routes.jobs import jobs_bp
+    from .routes.suggestions import suggestions_bp
 
     app.register_blueprint(applications_bp)
     app.register_blueprint(cover_letters_bp)
     app.register_blueprint(jobs_bp)
+    app.register_blueprint(suggestions_bp)
     app.register_blueprint(analysis_bp)
 
     return app
