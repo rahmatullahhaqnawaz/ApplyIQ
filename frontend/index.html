@@ -1,0 +1,35 @@
+<!-- INPUT FIELDS -->
+<input type="text" id="jobKeyword" placeholder="e.g. Werkstudent Python" />
+<input type="text" id="jobLocation" placeholder="e.g. Bremen" />
+<button onclick="findJobs()">Find Jobs</button>
+
+<!-- BUTTONS APPEAR HERE -->
+<div id="jobLinks"></div>
+
+<script>
+async function findJobs() {
+  const keyword = document.getElementById('jobKeyword').value;
+  const location = document.getElementById('jobLocation').value;
+
+  // Call your backend
+  const res = await fetch('/job-links', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keyword, location })
+  });
+
+  const links = await res.json();
+
+  // Build the buttons
+  const container = document.getElementById('jobLinks');
+  container.innerHTML = '';
+
+  for (const [platform, url] of Object.entries(links)) {
+    container.innerHTML += `
+      <a href="${url}" target="_blank">
+        <button>Search ${platform}</button>
+      </a>
+    `;
+  }
+}
+</script>
